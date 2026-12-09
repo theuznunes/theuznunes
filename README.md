@@ -1,4 +1,10 @@
-<h1 align="center">Olá, eu sou Matheus Nunes 👋</h1>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1572B6,100:3776AB&height=180&section=header&text=Matheus%20Nunes&fontColor=ffffff&fontSize=48&fontAlignY=35&animation=fadeIn" alt="Matheus Nunes" />
+
+<p align="center">
+  <a href="https://github.com/theuznunes">
+    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=20&pause=1200&color=3776AB&center=true&vCenter=true&width=520&lines=Ol%C3%A1%2C+eu+sou+Matheus+Nunes+%F0%9F%91%8B;Estudante+de+An%C3%A1lise+e+Desenvolvimento+de+Sistemas;Automa%C3%A7%C3%A3o+de+processos+com+IA;Aprendendo+web+e+back-end" alt="Texto animado" />
+  </a>
+</p>
 
 <p align="center">
   Estudante de <b>Análise e Desenvolvimento de Sistemas</b> · 1º semestre<br>
@@ -28,3 +34,5 @@ Agora estou construindo a base em programação para entender, revisar e escreve
 - [ ] JavaScript: lógica, DOM e consumo de APIs
 - [ ] Python para automação de tarefas
 - [ ] Back-end: APIs REST e banco de dados
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1572B6,100:3776AB&height=100&section=footer" alt="" />
