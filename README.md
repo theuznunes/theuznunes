@@ -19,7 +19,7 @@
 Estou no começo da graduação em **Análise e Desenvolvimento de Sistemas** e uso IA como ferramenta para criar sistemas e automatizar tarefas do dia a dia.
 Agora estou construindo a base em programação para entender, revisar e escrever esse código por conta própria.
 
-- 🔭 **Agora:** estudando JavaScript e lógica de programação
+- 🔭 **Agora:** estudando JavaScript, Python e lógica de programação
 - 🤖 **Gosto de:** transformar tarefas repetitivas em automações
 - 🎯 **Próximo passo:** aprender back-end, APIs e banco de dados
 
@@ -35,7 +35,7 @@ Agora estou construindo a base em programação para entender, revisar e escreve
 | :--- | :---: |
 | HTML e CSS | ✅ Concluído |
 | JavaScript: lógica, DOM e consumo de APIs | 🔄 Estudando |
-| Python para automação de tarefas | ⏳ Próximo |
+| Python para automação de tarefas | 🔄 Estudando |
 | Back-end: APIs REST e banco de dados | ⏳ Próximo |
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1572B6,100:3776AB&height=100&section=footer" alt="" />
