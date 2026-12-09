@@ -14,7 +14,7 @@
 
 ---
 
-### 👨‍💻 Sobre mim
+### 💻 Sobre mim
 
 Estou no começo da graduação em **Análise e Desenvolvimento de Sistemas** e uso IA como ferramenta para criar sistemas e automatizar tarefas do dia a dia.
 Agora estou construindo a base em programação para entender, revisar e escrever esse código por conta própria.
