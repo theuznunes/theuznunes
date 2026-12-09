@@ -6,7 +6,7 @@
 
 ---
 
-### 🙋 Sobre mim
+###  Sobre mim
 
 - 🎓 Começando em ADS e aprendendo os fundamentos de programação
 - 🤖 Gosto de **automatizar tarefas e processos com IA**
