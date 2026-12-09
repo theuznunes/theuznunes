@@ -1,3 +1,5 @@
+<div lang="pt-BR">
+
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1572B6,100:3776AB&height=180&section=header&text=Matheus%20Nunes&fontColor=ffffff&fontSize=48&fontAlignY=35&animation=fadeIn" alt="Matheus Nunes" />
 
 <p align="center">
@@ -16,8 +18,10 @@
 
 ### 💻 Sobre mim
 
-Estou no começo da graduação em **Análise e Desenvolvimento de Sistemas** e uso IA como ferramenta para criar sistemas e automatizar tarefas do dia a dia.
-Agora estou construindo a base em programação para entender, revisar e escrever esse código por conta própria.
+Sou estudante de **Análise e Desenvolvimento de Sistemas** e gosto de resolver problemas do dia a dia com tecnologia.
+Uso **inteligência artificial** para criar sistemas e automatizar processos, e estou aprofundando os fundamentos de programação com **JavaScript** e **Python** para entender, revisar e evoluir o código que construo.
+
+Meu objetivo é atuar com **desenvolvimento back-end e automação**, criando soluções que economizem tempo e reduzam trabalho manual.
 
 - 🔭 **Agora:** estudando JavaScript, Python e lógica de programação
 - 🤖 **Gosto de:** transformar tarefas repetitivas em automações
@@ -39,3 +43,5 @@ Agora estou construindo a base em programação para entender, revisar e escreve
 | Back-end: APIs REST e banco de dados | ⏳ Próximo |
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1572B6,100:3776AB&height=100&section=footer" alt="" />
+
+</div>
