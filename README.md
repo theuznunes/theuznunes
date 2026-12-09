@@ -7,32 +7,35 @@
 </p>
 
 <p align="center">
-  Estudante de <b>Análise e Desenvolvimento de Sistemas</b> · 1º semestre<br>
-  Foco em <b>automação de processos com IA</b>, desenvolvimento web e back-end
+  <img src="https://img.shields.io/badge/ADS-1%C2%BA%20semestre-1572B6?style=flat-square" alt="ADS - 1º semestre" />
+  <img src="https://img.shields.io/badge/foco-automa%C3%A7%C3%A3o%20com%20IA-3776AB?style=flat-square" alt="Foco: automação com IA" />
+  <img src="https://komarev.com/ghpvc/?username=theuznunes&style=flat-square&color=1572B6&label=visitas" alt="Visitas ao perfil" />
 </p>
 
 ---
 
-### Sobre mim
+### 👨‍💻 Sobre mim
 
-Estou no começo da graduação em ADS e uso IA como ferramenta para criar sistemas e automatizar tarefas do dia a dia.
+Estou no começo da graduação em **Análise e Desenvolvimento de Sistemas** e uso IA como ferramenta para criar sistemas e automatizar tarefas do dia a dia.
 Agora estou construindo a base em programação para entender, revisar e escrever esse código por conta própria.
 
-### Tecnologias
+- 🔭 **Agora:** estudando JavaScript e lógica de programação
+- 🤖 **Gosto de:** transformar tarefas repetitivas em automações
+- 🎯 **Próximo passo:** aprender back-end, APIs e banco de dados
 
-<p>
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" />
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3" />
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript" />
-  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python" />
-  <img src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white" alt="Git" />
+### 🛠️ Tecnologias
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=html,css,js,python,git,github&perline=6" alt="HTML, CSS, JavaScript, Python, Git, GitHub" />
 </p>
 
-### Roadmap de estudos
+### 🗺️ Roadmap de estudos
 
-- [x] HTML e CSS
-- [ ] JavaScript: lógica, DOM e consumo de APIs
-- [ ] Python para automação de tarefas
-- [ ] Back-end: APIs REST e banco de dados
+| Etapa | Status |
+| :--- | :---: |
+| HTML e CSS | ✅ Concluído |
+| JavaScript: lógica, DOM e consumo de APIs | 🔄 Estudando |
+| Python para automação de tarefas | ⏳ Próximo |
+| Back-end: APIs REST e banco de dados | ⏳ Próximo |
 
 <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:1572B6,100:3776AB&height=100&section=footer" alt="" />
