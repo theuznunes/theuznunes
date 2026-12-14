@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sessão — streaming pessoal</title>
+<meta name="claude:search" content="Protótipo de um app de streaming pessoal, no estilo Netflix, para desenhos, anime e séries. A pessoa navega por fileiras de pôsteres, busca títulos, abre um player com controles, salva itens na sua lista e retoma o que estava vendo. Tela escura de cinema com pôsteres coloridos e destaque laranja.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1117;--bg2:#181b24;--ink:#f3efe6;--mute:#a7a9b4;--acc:#ff5a36;--sup:#21b3a3;--line:#2a2e3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(16px,4vw);background:linear-gradient(var(--bg) 60%,#0f111700)}
+.logo{font:800 28px/1 Archivo;font-stretch:70%;letter-spacing:-.5px;color:var(--acc)}
+.logo span{color:var(--ink)}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav button{background:none;border:0;padding:10px 12px;min-height:44px;border-radius:8px;color:var(--mute);font-weight:600}
+nav button[aria-pressed=true]{color:var(--ink);background:var(--bg2)}
+.search{position:relative;flex:0 1 260px}
+.search input{width:100%;min-height:44px;padding:8px 12px 8px 38px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-size:16px}
+.search svg{position:absolute;left:12px;top:13px}
+
+.hero{position:relative;height:clamp(340px,52vh,560px);overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0,#0f1117cc 30%,#0f111700 65%),linear-gradient(0deg,var(--bg) 0,#0f111700 35%)}
+.hero .txt{position:absolute;z-index:1;left:max(16px,4vw);bottom:40px;max-width:min(560px,90vw)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--bg);background:var(--sup);padding:3px 9px;border-radius:99px}
+.hero h1{font:800 clamp(38px,6vw,64px)/1.02 Archivo;font-stretch:75%;margin:12px 0 10px}
+.hero p{margin:0 0 18px;color:#dcd8cf}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:0;font-weight:700;text-decoration:none}
+.b.p{background:var(--acc);color:#fff}
+.b.s{background:#ffffff22;color:var(--ink)}
+
+main{padding-bottom:40px}
+section.row{margin:26px 0 0}
+.rh{display:flex;align-items:end;justify-content:space-between;gap:12px;padding:0 max(16px,4vw);margin-bottom:10px}
+.rh h2{font:800 22px/1.1 Archivo;font-stretch:85%;margin:0}
+.rh small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.nav2{display:flex;gap:6px}
+.nav2 button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg2)}
+.track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px max(16px,4vw) 12px;scroll-padding-inline:max(16px,4vw);scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.card{flex:0 0 clamp(130px,15vw,180px);scroll-snap-align:start;background:none;border:0;padding:0;text-align:left;transition:transform .15s}
+.card:hover{transform:translateY(-4px)}
+.poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--a);color:var(--k);display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+.poster::before{content:"";position:absolute;width:120%;aspect-ratio:1;border-radius:50%;background:var(--b);right:-55%;top:-20%;opacity:.9}
+.poster::after{content:"";position:absolute;width:55%;aspect-ratio:1;border-radius:50%;border:6px solid var(--k);left:-12%;bottom:22%;opacity:.18}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster .y{position:relative;font-size:13px;font-weight:700;opacity:.8}
+.poster .t{position:relative;font:800 21px/1.02 Archivo;font-stretch:68%;overflow-wrap:break-word}
+.poster.img .t,.poster.img .y{display:none}
+.card .cap{font-size:14px;margin-top:6px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .sub{font-size:13px;color:var(--mute)}
+.wide{flex-basis:clamp(220px,26vw,300px)}
+.wide .poster{aspect-ratio:16/9}
+.bar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#0006;z-index:1}
+.bar i{display:block;height:100%;background:var(--acc)}
+.badge{position:absolute;z-index:1;right:8px;top:8px;background:#000a;color:#fff;font-size:13px;font-weight:700;padding:2px 7px;border-radius:6px}
+.empty{padding:40px max(16px,4vw);color:var(--mute)}
+.note{padding:28px max(16px,4vw) 0;color:var(--mute);font-size:13px;max-width:900px}
+.how{margin:40px max(16px,4vw) 0;padding:22px;border-radius:14px;background:var(--bg2);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:18px}
+.how h3{margin:0 0 4px;font:800 18px/1.2 Archivo;font-stretch:85%}
+.how p{margin:0;color:var(--mute);font-size:15px}
+.how b{color:var(--acc)}
+
+dialog{border:0;padding:0;background:var(--bg2);color:var(--ink);border-radius:14px;width:min(960px,94vw);max-height:92vh}
+dialog::backdrop{background:#000c}
+.pl{position:relative;background:#000;aspect-ratio:16/9}
+.pl canvas,.pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ctl{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.ctl button{min-width:44px;height:44px;border-radius:10px;border:0;background:#ffffff14}
+.ctl input[type=range]{flex:1 1 200px;accent-color:var(--acc);height:44px}
+.ctl .tm{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mute)}
+.dh{display:flex;justify-content:space-between;align-items:start;gap:12px;padding:16px 18px 0}
+.dh h2{margin:0;font:800 28px/1.05 Archivo;font-stretch:78%}
+.dh .x{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff14;flex:none}
+.db{padding:8px 18px 20px}
+.db p{margin:6px 0;color:#d6d3cc}
+.db .m{color:var(--mute);font-size:14px}
+.det{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:18px}
+.det .poster{width:150px}
+@media(max-width:560px){.det{grid-template-columns:1fr}.det .poster{width:120px}}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Sessão<span>.</span></div>
+  <nav id="tabs">
+    <button data-t="inicio" aria-pressed="true">Início</button>
+    <button data-t="desenhos" aria-pressed="false">Desenhos</button>
+    <button data-t="anime" aria-pressed="false">Anime</button>
+    <button data-t="series" aria-pressed="false">Séries</button>
+    <button data-t="lista" aria-pressed="false">Minha lista</button>
+  </nav>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Buscar título" aria-label="Buscar título"></label>
+</header>
+
+<div class="hero">
+  <canvas id="heroCv" aria-hidden="true"></canvas>
+  <div class="txt">
+    <span class="tag">Domínio público</span>
+    <h1 id="hT">Steamboat Willie</h1>
+    <p id="hD">O curta de 1928 que apresentou Mickey ao mundo. Entrou em domínio público nos EUA em 2024, então pode ser exibido livremente.</p>
+    <div class="btns">
+      <button class="b p" id="hPlay"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Assistir</button>
+      <button class="b s" id="hList">+ Minha lista</button>
+    </div>
+  </div>
+</div>
+
+<main id="rows"></main>
+
+<p class="note" id="mode">Modo demonstração: dentro do Claude a página não pode acessar sites externos, então o player simula a reprodução com uma animação. Aberto direto no navegador, este mesmo arquivo busca os desenhos reais no Internet Archive. Títulos de anime e séries são exemplos de catálogo, com durações e textos aproximados.</p>
+
+<div class="how">
+  <div><h3>Catálogo</h3><p>Capas, sinopses e episódios viriam da <b>TMDB</b> (séries e desenhos) e da <b>AniList</b> (anime).</p></div>
+  <div><h3>Vídeo</h3><p>O que toca é conteúdo com direito de exibição: <b>Internet Archive</b> (domínio público) ou sua própria biblioteca no <b>Jellyfin</b>.</p></div>
+  <div><h3>Onde assistir</h3><p>Para títulos licenciados, o app mostra em qual serviço eles estão, por uma API de disponibilidade, em vez de tocar o vídeo.</p></div>
+  <div><h3>Seu progresso</h3><p>“Continuar assistindo” e “Minha lista” ficam salvos neste navegador; em produção, num banco ou no <b>Trakt</b>.</p></div>
+</div>
+
+<dialog id="player" aria-label="Player">
+  <div class="pl" id="plBox"><canvas id="plCv"></canvas></div>
+  <div class="ctl" id="ctl">
+    <button id="pp" aria-label="Pausar">❚❚</button>
+    <button id="back" aria-label="Voltar 10 segundos">−10</button>
+    <button id="fwd" aria-label="Avançar 10 segundos">+10</button>
+    <input type="range" id="seek" min="0" max="100" value="0" step="1" aria-label="Posição">
+    <span class="tm" id="tm">0:00 / 0:00</span>
+    <button id="fs" aria-label="Tela cheia">⛶</button>
+    <button id="plX" aria-label="Fechar">✕</button>
+  </div>
+  <div class="db"><h2 id="plT" style="margin:4px 0 0;font:800 24px/1.1 Archivo;font-stretch:78%"></h2><p class="m" id="plM"></p></div>
+</dialog>
+
+<dialog id="detail" aria-label="Detalhes">
+  <div class="dh"><h2 id="dT"></h2><button class="x" id="dX" aria-label="Fechar">✕</button></div>
+  <div class="det"><div id="dP"></div><div>
+    <p class="m" id="dM"></p>
+    <p id="dD"></p>
+    <p class="m">Este título é licenciado, então o Sessão não toca o vídeo: ele mostra onde você pode assistir.</p>
+    <div class="btns" style="margin-top:14px"><a class="b p" id="dW" href="#">Ver onde assistir</a><button class="b s" id="dL">+ Minha lista</button></div>
+  </div></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const classics=[
+ {id:'steamboat-willie',t:'Steamboat Willie',y:1928,g:'Curta animado',dur:442,a:'#e8dfc8',b:'#1d1d1d',k:'#111',d:'O curta de 1928 que apresentou Mickey ao mundo. Entrou em domínio público nos EUA em 2024, então pode ser exibido livremente.'},
+ {id:'mechanical-monsters',t:'Superman: Os Monstros Mecânicos',y:1941,g:'Fleischer Studios',dur:600,a:'#1f4fb8',b:'#e23b2e',k:'#fff',d:'Robôs gigantes assaltam Metrópolis e Superman entra em ação no clássico dos estúdios Fleischer.'},
+ {id:'gullivers-travels',t:'As Viagens de Gulliver',y:1939,g:'Longa animado',dur:4560,a:'#f2b33d',b:'#2b7a4b',k:'#1a1a1a',d:'Longa dos Fleischer em que Gulliver naufraga em Lilliput, no meio de uma briga entre dois reinos minúsculos.'},
+ {id:'popeye-sindbad',t:'Popeye Encontra Sindbad',y:1936,g:'Fleischer Studios',dur:1020,a:'#2aa6c9',b:'#f4d35e',k:'#102a33',d:'Popeye enfrenta o marinheiro Sindbad numa ilha cheia de monstros, em Technicolor.'},
+ {id:'betty-boop-snow-white',t:'Betty Boop: Branca de Neve',y:1933,g:'Curta animado',dur:420,a:'#d9d4cc',b:'#3a3a3a',k:'#111',d:'Versão surreal e musical do conto, com Betty Boop, Koko e Bimbo.'},
+ {id:'felix-hollywood',t:'Gato Félix em Hollywood',y:1923,g:'Cinema mudo',dur:480,a:'#f6f1e7',b:'#0d0d0d',k:'#0d0d0d',d:'Félix vai a Hollywood tentar a sorte no cinema e cruza com estrelas da época.'},
+ {id:'gertie',t:'Gertie, o Dinossauro',y:1914,g:'Cinema mudo',dur:720,a:'#cbb58f',b:'#5b4a32',k:'#2a2116',d:'Uma das primeiras animações com personagem de personalidade própria, de Winsor McCay.'},
+ {id:'little-nemo',t:'Little Nemo',y:1911,g:'Cinema mudo',dur:600,a:'#e7c7d9',b:'#3c5a99',k:'#1d2140',d:'Winsor McCay anima os personagens da sua tira de jornal, quadro a quadro.'}
+];
+const anime=[
+ {id:'bebop',t:'Cowboy Bebop',y:1998,g:'Ficção científica',a:'#1d2b4f',b:'#e0a22b',k:'#fff',d:'Caçadores de recompensa cruzam o sistema solar atrás de foragidos, ao som de jazz.'},
+ {id:'fmab',t:'Fullmetal Alchemist: Brotherhood',y:2009,g:'Aventura',a:'#7a1f1f',b:'#d9b45a',k:'#fff',d:'Dois irmãos alquimistas buscam a Pedra Filosofal para recuperar o que perderam.'},
+ {id:'eva',t:'Neon Genesis Evangelion',y:1995,g:'Mecha',a:'#4b2a74',b:'#7fd14b',k:'#fff',d:'Adolescentes pilotam robôs gigantes contra seres misteriosos chamados Anjos.'},
+ {id:'aot',t:'Attack on Titan',y:2013,g:'Ação',a:'#5c3b2b',b:'#c7c0b0',k:'#fff',d:'A humanidade vive cercada por muralhas para se proteger de titãs devoradores de gente.'},
+ {id:'deathnote',t:'Death Note',y:2006,g:'Suspense',a:'#121212',b:'#b3121b',k:'#fff',d:'Um estudante encontra um caderno que mata quem tiver o nome escrito nele.'},
+ {id:'onepiece',t:'One Piece',y:1999,g:'Aventura',a:'#f2c230',b:'#d2312a',k:'#1b1b1b',d:'Luffy e sua tripulação navegam em busca do maior tesouro do mundo.'},
+ {id:'demonslayer',t:'Demon Slayer',y:2019,g:'Ação',a:'#1b6b5a',b:'#111',k:'#fff',d:'Tanjiro vira caçador de demônios para salvar a irmã, transformada em um deles.'},
+ {id:'spyfamily',t:'Spy x Family',y:2022,g:'Comédia',a:'#f0a3b5',b:'#2b2f4a',k:'#1b1b1b',d:'Um espião monta uma família de fachada, sem saber que a esposa é assassina e a filha lê mentes.'}
+];
+const series=[
+ {id:'avatar',t:'Avatar: A Lenda de Aang',y:2005,g:'Desenho',cart:1,a:'#e98a2b',b:'#2b6fb3',k:'#1b1b1b',d:'Aang, o último dobrador de ar, precisa dominar os quatro elementos para trazer a paz.'},
+ {id:'gravity',t:'Gravity Falls',y:2012,g:'Desenho',cart:1,a:'#2f6b3a',b:'#f2c14e',k:'#fff',d:'Dois irmãos passam o verão numa cidadezinha cheia de mistérios sobrenaturais.'},
+ {id:'adventure',t:'Hora de Aventura',y:2010,g:'Desenho',cart:1,a:'#6cc3e8',b:'#f7d44c',k:'#1b1b1b',d:'Finn e o cão Jake vivem aventuras na Terra de Ooo.'},
+ {id:'arcane',t:'Arcane',y:2021,g:'Animação',cart:1,a:'#2b2440',b:'#38c1c9',k:'#fff',d:'Duas irmãs ficam em lados opostos do conflito entre Piltover e Zaun.'},
+ {id:'breaking',t:'Breaking Bad',y:2008,g:'Drama',a:'#3f5a2a',b:'#e9d36b',k:'#fff',d:'Um professor de química com câncer passa a fabricar metanfetamina.'},
+ {id:'dark',t:'Dark',y:2017,g:'Ficção científica',a:'#22303a',b:'#8a9aa6',k:'#fff',d:'O sumiço de uma criança expõe segredos de quatro famílias em várias épocas.'},
+ {id:'office',t:'The Office',y:2005,g:'Comédia',a:'#d9dee3',b:'#3a6ea5',k:'#1b1b1b',d:'O dia a dia de um escritório de papel, filmado como documentário.'},
+ {id:'stranger',t:'Stranger Things',y:2016,g:'Ficção científica',a:'#1a0d0d',b:'#c5221f',k:'#fff',d:'Amigos de uma cidade pequena investigam o sumiço de um garoto e um mundo paralelo.'}
+];
+classics.forEach(i=>i.play=1);
+let live=false;
+const all=()=>[...classics,...anime,...series];
+const byId=id=>all().find(i=>i.id===id);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('sessao:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sessao:'+k,JSON.stringify(v))}catch{}}};
+let prog=store.get('prog',{}),list=store.get('list',[]);
+let tab='inicio';
+const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+
+function poster(i){
+  const img=i.img?`<img src="${esc(i.img)}" alt="" loading="lazy">`:'';
+  return `<div class="poster${i.img?' img':''}" style="--a:${i.a||'#333'};--b:${i.b||'#555'};--k:${i.k||'#fff'}">${img}<span class="y">${esc(i.y||'')}</span><span class="t">${esc(i.t)}</span></div>`;
+}
+function card(i,wide){
+  const p=prog[i.id];
+  const pct=p&&i.dur?Math.min(100,p/i.dur*100):0;
+  const sub=wide&&i.dur?`Faltam ${fmt(i.dur-p)}`:`${esc(i.y||'')} · ${esc(i.g||'')}`;
+  return `<button class="card${wide?' wide':''}" data-id="${esc(i.id)}">${poster(i).replace('</div>',(i.play?'':'<span class="badge">Onde assistir</span>')+(pct?`<span class="bar"><i style="width:${pct}%"></i></span>`:'')+'</div>')}<div class="cap">${esc(i.t)}</div><div class="sub">${sub}</div></button>`;
+}
+function row(title,sub,items,wide){
+  if(!items.length)return'';
+  return `<section class="row"><div class="rh"><div><h2>${esc(title)}</h2>${sub?`<small>${esc(sub)}</small>`:''}</div><div class="nav2"><button data-dir="-1" aria-label="Anterior">‹</button><button data-dir="1" aria-label="Próximo">›</button></div></div><div class="track">${items.map(i=>card(i,wide)).join('')}</div></section>`;
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const m=i=>!q||i.t.toLowerCase().includes(q)||(i.g||'').toLowerCase().includes(q);
+  const cont=classics.filter(i=>prog[i.id]>5&&prog[i.id]<i.dur-5);
+  const toons=series.filter(i=>i.cart),shows=series.filter(i=>!i.cart);
+  const mine=list.map(byId).filter(Boolean);
+  const src=live?'Internet Archive · domínio público':'Domínio público · toca aqui mesmo';
+  let h='';
+  if(q){
+    const r=all().filter(m);
+    h=r.length?row(`Resultados para “${q}”`,'',r):`<p class="empty">Nada encontrado para “${esc(q)}”.</p>`;
+  }else if(tab==='inicio'){
+    h=row('Continuar assistindo','',cont,1)+row('Desenhos clássicos',src,classics)+row('Anime','Catálogo via AniList · licenciado',anime)+row('Desenhos modernos','Catálogo via TMDB · licenciado',toons)+row('Séries','Catálogo via TMDB · licenciado',shows);
+  }else if(tab==='desenhos'){
+    h=row('Desenhos clássicos',src,classics)+row('Desenhos modernos','Catálogo via TMDB · licenciado',toons);
+  }else if(tab==='anime'){
+    h=row('Anime','Catálogo via AniList · licenciado',anime);
+  }else if(tab==='series'){
+    h=row('Séries','Catálogo via TMDB · licenciado',shows);
+  }else{
+    h=mine.length?row('Minha lista','',mine):'<p class="empty">Sua lista está vazia. Use “+ Minha lista” em qualquer título.</p>';
+  }
+  $('#rows').innerHTML=h;
+}
+$('#rows').addEventListener('click',e=>{
+  const n=e.target.closest('[data-dir]');
+  if(n){const t=n.closest('.row').querySelector('.track');t.scrollBy({left:t.clientWidth*.85*n.dataset.dir,behavior:'smooth'});return}
+  const c=e.target.closest('.card');if(!c)return;
+  const i=byId(c.dataset.id);if(!i)return;
+  i.play?openPlayer(i):openDetail(i);
+});
+$('#tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  tab=b.dataset.t;$('#q').value='';
+  for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',x===b);
+  render();
+});
+$('#q').addEventListener('input',render);
+
+function toggleList(i){
+  const k=list.indexOf(i.id);
+  if(k<0){list.push(i.id);toast('Adicionado à sua lista')}else{list.splice(k,1);toast('Removido da sua lista')}
+  store.set('list',list);render();syncListBtns();
+}
+let detailItem=null;
+function syncListBtns(){
+  $('#hList').textContent=list.includes(classics[0].id)?'✓ Na minha lista':'+ Minha lista';
+  if(detailItem)$('#dL').textContent=list.includes(detailItem.id)?'✓ Na minha lista':'+ Minha lista';
+}
+function openDetail(i){
+  detailItem=i;
+  $('#dT').textContent=i.t;
+  $('#dM').textContent=`${i.y} · ${i.g}`;
+  $('#dD').textContent=i.d;
+  $('#dP').innerHTML=poster(i);
+  $('#dW').href='https://www.justwatch.com/br/busca?q='+encodeURIComponent(i.t);
+  syncListBtns();
+  $('#detail').showModal();
+}
+$('#dX').onclick=()=>$('#detail').close();
+$('#dL').onclick=()=>toggleList(detailItem);
+
+/* cena animada que faz o papel do vídeo no modo demonstração */
+function scene(cv,i,t){
+  const w=cv.width,h=cv.height,x=cv.getContext('2d');
+  const old=i.y<1935;
+  x.fillStyle=old?'#d8cfb8':i.a;x.fillRect(0,0,w,h);
+  x.fillStyle=old?'#f3ecd9':i.b;x.beginPath();x.arc(w*.78,h*.28,h*.16,0,7);x.fill();
+  for(let L=0;L<3;L++){
+    x.fillStyle=old?['#9b917c','#6f6655','#3d382e'][L]:`rgba(0,0,0,${.18+L*.16})`;
+    x.beginPath();x.moveTo(0,h);
+    for(let px=0;px<=w;px+=8)x.lineTo(px,h*(.58+L*.1)+Math.sin(px/(140-L*30)+t*(.2+L*.35))*h*.04);
+    x.lineTo(w,h);x.fill();
+  }
+  const bx=w*.42+Math.sin(t*.5)*w*.12,by=h*.72+Math.sin(t*2)*h*.015;
+  x.fillStyle=old?'#1c1a16':i.k;
+  x.beginPath();x.moveTo(bx-w*.11,by);x.lineTo(bx+w*.11,by);x.lineTo(bx+w*.08,by+h*.07);x.lineTo(bx-w*.08,by+h*.07);x.fill();
+  x.fillRect(bx-w*.05,by-h*.09,w*.1,h*.09);
+  x.fillRect(bx+w*.015,by-h*.17,w*.025,h*.09);
+  for(let s=0;s<4;s++){const p=(t*.6+s/4)%1;x.globalAlpha=(1-p)*.7;x.beginPath();x.arc(bx+w*.03-p*w*.08,by-h*.19-p*h*.22,h*(.02+p*.05),0,7);x.fill()}
+  x.globalAlpha=1;
+  if(old){
+    x.fillStyle='rgba(0,0,0,.08)';
+    for(let n=0;n<60;n++)x.fillRect(Math.random()*w,Math.random()*h,1.5,1.5);
+    if(Math.random()<.3){x.fillStyle='rgba(0,0,0,.25)';x.fillRect(Math.random()*w,0,1,h)}
+    const g=x.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,h*.9);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  }
+}
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d)}
+
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const heroCv=$('#heroCv');
+const heroRo=new ResizeObserver(()=>{fit(heroCv);scene(heroCv,classics[0],0)});heroRo.observe(heroCv);
+let ht0=performance.now();
+function heroLoop(n){if(!still&&!document.hidden)scene(heroCv,classics[0],(n-ht0)/1000);requestAnimationFrame(heroLoop)}
+requestAnimationFrame(heroLoop);
+$('#hPlay').onclick=()=>openPlayer(classics[0]);
+$('#hList').onclick=()=>toggleList(classics[0]);
+
+let cur=null,pos=0,playing=false,last=0,saveT=0;
+const plCv=$('#plCv');
+const plRo=new ResizeObserver(()=>{fit(plCv);if(cur&&!cur.live)scene(plCv,cur,pos)});plRo.observe(plCv);
+function openPlayer(i){
+  cur=i;
+  $('#plT').textContent=i.t;
+  $('#plM').textContent=`${i.y||''}${i.g?' · '+i.g:''} — ${i.d||''}`;
+  const box=$('#plBox');box.querySelector('iframe')?.remove();
+  if(i.live){
+    plCv.hidden=true;$('#ctl').hidden=true;
+    const f=document.createElement('iframe');
+    f.src='https://archive.org/embed/'+encodeURIComponent(i.id);
+    f.allow='fullscreen';f.title=i.t;box.append(f);
+  }else{
+    plCv.hidden=false;$('#ctl').hidden=false;
+    pos=prog[i.id]&&prog[i.id]<i.dur-5?prog[i.id]:0;
+    $('#seek').max=i.dur;playing=true;last=performance.now();
+  }
+  $('#player').showModal();
+  if(!i.live){fit(plCv);sync()}
+}
+function sync(){
+  $('#seek').value=pos;$('#tm').textContent=`${fmt(pos)} / ${fmt(cur.dur)}`;
+  $('#pp').textContent=playing?'❚❚':'▶';$('#pp').setAttribute('aria-label',playing?'Pausar':'Reproduzir');
+}
+function save(){if(cur&&!cur.live){prog[cur.id]=pos;store.set('prog',prog)}}
+function tick(n){
+  if(cur&&!cur.live&&$('#player').open){
+    if(playing){pos+= (n-last)/1000;if(pos>=cur.dur){pos=cur.dur;playing=false}}
+    last=n;scene(plCv,cur,pos);sync();
+    if(n-saveT>1000){save();saveT=n}
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const seekBy=d=>{pos=Math.min(cur.dur,Math.max(0,pos+d));sync()};
+$('#pp').onclick=()=>{playing=!playing;last=performance.now();if(pos>=cur.dur)pos=0;sync()};
+$('#back').onclick=()=>seekBy(-10);
+$('#fwd').onclick=()=>seekBy(10);
+$('#seek').oninput=e=>{pos=+e.target.value;sync()};
+$('#fs').onclick=async()=>{try{await $('#plBox').requestFullscreen()}catch{toast('Tela cheia indisponível aqui')}};
+$('#plX').onclick=()=>$('#player').close();
+$('#player').addEventListener('close',()=>{save();playing=false;$('#plBox').querySelector('iframe')?.remove();render()});
+$('#player').addEventListener('keydown',e=>{
+  if(!cur||cur.live||e.target.tagName==='INPUT')return;
+  if(e.key===' '){e.preventDefault();$('#pp').click()}
+  if(e.key==='ArrowRight')seekBy(10);
+  if(e.key==='ArrowLeft')seekBy(-10);
+});
+
+/* fora do Claude: busca desenhos reais em domínio público no Internet Archive */
+async function tryLive(){
+  const u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:(classic_cartoons) AND mediatype:(movies)')+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&sort[]=downloads+desc&rows=24&output=json';
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
+  try{
+    const r=await fetch(u,{signal:ctl.signal});clearTimeout(to);
+    if(!r.ok)return;
+    const docs=(await r.json()).response?.docs||[];
+    if(!docs.length)return;
+    const txt=v=>String(Array.isArray(v)?v[0]:v||'').replace(/<[^>]*>/g,'').slice(0,220);
+    const fresh=docs.map(d=>({id:String(d.identifier),t:txt(d.title)||String(d.identifier),y:txt(d.year),g:'Internet Archive',d:txt(d.description),img:'https://archive.org/services/img/'+encodeURIComponent(d.identifier),play:1,live:1}));
+    classics.splice(0,classics.length,...fresh);
+    live=true;
+    $('#mode').textContent='Conectado ao Internet Archive: os desenhos clássicos são reais e em domínio público. Títulos de anime e séries continuam como exemplo de catálogo.';
+    $('#hT').textContent=classics[0].t;$('#hD').textContent=classics[0].d||'Desenho clássico em domínio público, direto do Internet Archive.';
+    syncListBtns();render();
+  }catch{}
+}
+
+render();syncListBtns();tryLive();
+}
+</script>
+</body>
+</html>
