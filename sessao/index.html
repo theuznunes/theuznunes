@@ -86,6 +86,14 @@ dialog::backdrop{background:#000c}
 .det{display:grid;grid-template-columns:150px 1fr;gap:18px;padding:18px}
 .det .poster{width:150px}
 @media(max-width:560px){.det{grid-template-columns:1fr}.det .poster{width:120px}}
+.cfgb{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.cfgb i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.cfgb[data-s=on] i{background:var(--sup)}.cfgb[data-s=bad] i,.cfgb[data-s=fail] i{background:var(--acc)}
+#key{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;margin:8px 0}
+.pv{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.pv b{width:100%;font-size:14px}
+.pv span{display:inline-flex;gap:6px;align-items:center;background:#ffffff14;padding:4px 10px 4px 4px;border-radius:8px;font-size:14px}
+.pv img{width:28px;height:28px;border-radius:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
@@ -102,6 +110,7 @@ dialog::backdrop{background:#000c}
     <button data-t="series" aria-pressed="false">Séries</button>
     <button data-t="lista" aria-pressed="false">Minha lista</button>
   </nav>
+  <button class="cfgb" id="cfgBtn" data-s="off"><i></i>TMDB</button>
   <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Buscar título" aria-label="Buscar título"></label>
 </header>
 
@@ -123,7 +132,7 @@ dialog::backdrop{background:#000c}
 <p class="note" id="mode">Modo demonstração: dentro do Claude a página não pode acessar sites externos, então o player simula a reprodução com uma animação. Aberto direto no navegador, este mesmo arquivo busca os desenhos reais no Internet Archive. Filmes recentes, anime e séries são exemplos de catálogo, com durações e textos aproximados.</p>
 
 <div class="how">
-  <div><h3>Catálogo</h3><p>Capas, sinopses e episódios viriam da <b>TMDB</b> (séries e desenhos) e da <b>AniList</b> (anime).</p></div>
+  <div><h3>Catálogo</h3><p>Com a <b>TMDB</b> conectada (botão no topo), filmes, séries, anime e desenhos vêm com capas e sinopses reais.</p></div>
   <div><h3>Vídeo</h3><p>O que toca é conteúdo com direito de exibição: <b>Internet Archive</b> (domínio público) ou sua própria biblioteca no <b>Jellyfin</b>.</p></div>
   <div><h3>Onde assistir</h3><p>Para títulos licenciados, o app mostra em qual serviço eles estão, por uma API de disponibilidade, em vez de tocar o vídeo.</p></div>
   <div><h3>Seu progresso</h3><p>“Continuar assistindo” e “Minha lista” ficam salvos neste navegador; em produção, num banco ou no <b>Trakt</b>.</p></div>
@@ -149,8 +158,22 @@ dialog::backdrop{background:#000c}
     <p class="m" id="dM"></p>
     <p id="dD"></p>
     <p class="m">Este título é licenciado, então o Sessão não toca o vídeo: ele mostra onde você pode assistir.</p>
+    <div id="dPv"></div>
     <div class="btns" style="margin-top:14px"><a class="b p" id="dW" href="#">Ver onde assistir</a><button class="b s" id="dL">+ Minha lista</button></div>
   </div></div>
+</dialog>
+
+<p class="note">Este produto usa a API da TMDB, mas não é endossado nem certificado pela TMDB. Disponibilidade nos serviços de streaming fornecida pela JustWatch, via TMDB.</p>
+
+<dialog id="cfg" aria-label="Conectar TMDB">
+  <div class="dh"><h2>Conectar TMDB</h2><button class="x" id="cX" aria-label="Fechar">✕</button></div>
+  <form class="db" id="cfgF">
+    <p>Cole sua chave da API da TMDB (v3) ou o token de leitura (v4). Ela fica salva só neste navegador.</p>
+    <p class="m">A chave é grátis: crie uma conta em <a href="https://www.themoviedb.org/settings/api">themoviedb.org/settings/api</a>.</p>
+    <input id="key" type="password" autocomplete="off" placeholder="Chave ou token da TMDB" aria-label="Chave da TMDB">
+    <p class="m" id="cS" role="status"></p>
+    <div class="btns"><button class="b p">Conectar</button><button type="button" class="b s" id="cR">Remover chave</button></div>
+  </form>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>
@@ -254,11 +277,12 @@ for(const i of [...classics,...pdFilms,...films,...anime,...series])if(!i.a){con
 classics.forEach(i=>i.play=1);pdFilms.forEach(i=>i.play=1);
 let live=false;
 const all=()=>[...classics,...pdFilms,...films,...anime,...series];
-const byId=id=>all().find(i=>i.id===id);
+let remote=[];
+const byId=id=>all().find(i=>i.id===id)||remote.find(i=>i.id===id)||meta[id];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('sessao:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('sessao:'+k,JSON.stringify(v))}catch{}}};
-let prog=store.get('prog',{}),list=store.get('list',[]);
+let prog=store.get('prog',{}),list=store.get('list',[]),meta=store.get('meta',{});
 let tab='inicio';
 const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
@@ -282,26 +306,28 @@ function render(){
   const m=i=>!q||i.t.toLowerCase().includes(q)||(i.g||'').toLowerCase().includes(q);
   const cont=[...classics,...pdFilms].filter(i=>prog[i.id]>5&&prog[i.id]<i.dur-5);
   const toons=series.filter(i=>i.cart),shows=series.filter(i=>!i.cart);
-  const animeOld=anime.filter(i=>i.y<2010),animeNew=anime.filter(i=>i.y>=2010);
+  const animeOld=anime.filter(i=>tmOn?i.top:i.y<2010),animeNew=anime.filter(i=>tmOn?!i.top:i.y>=2010);
+  const lab=x=>tmOn?'TMDB · licenciado · veja onde assistir':`Exemplo de catálogo · viria da ${x}`;
   const fsrc=live?'Internet Archive · domínio público':'Domínio público · toca aqui mesmo';
-  const fR=row('Filmes clássicos',fsrc,pdFilms),fL=row('Filmes','Catálogo via TMDB · licenciado',films);
-  const aR=row('Anime em alta','Catálogo via AniList · licenciado',animeNew)+row('Anime clássico','Catálogo via AniList · licenciado',animeOld);
+  const fR=row('Filmes clássicos',fsrc,pdFilms),fL=row(tmOn?'Filmes em alta':'Filmes',lab('TMDB'),films);
+  const aR=row('Anime em alta',lab('AniList'),animeNew)+row(tmOn?'Anime mais bem avaliados':'Anime clássico',lab('AniList'),animeOld);
   const mine=list.map(byId).filter(Boolean);
   const src=live?'Internet Archive · domínio público':'Domínio público · toca aqui mesmo';
   let h='';
   if(q){
-    const r=all().filter(m);
+    const loc=all().filter(m),ids=new Set(loc.map(i=>i.id));
+    const r=[...loc,...remote.filter(i=>!ids.has(i.id))];
     h=r.length?row(`Resultados para “${q}”`,'',r):`<p class="empty">Nada encontrado para “${esc(q)}”.</p>`;
   }else if(tab==='inicio'){
-    h=row('Continuar assistindo','',cont,1)+row('Desenhos clássicos',src,classics)+fR+aR+fL+row('Desenhos modernos','Catálogo via TMDB · licenciado',toons)+row('Séries','Catálogo via TMDB · licenciado',shows);
+    h=row('Continuar assistindo','',cont,1)+row('Desenhos clássicos',src,classics)+fR+aR+fL+row('Desenhos modernos',lab('TMDB'),toons)+row('Séries',lab('TMDB'),shows);
   }else if(tab==='filmes'){
     h=fR+fL;
   }else if(tab==='desenhos'){
-    h=row('Desenhos clássicos',src,classics)+row('Desenhos modernos','Catálogo via TMDB · licenciado',toons);
+    h=row('Desenhos clássicos',src,classics)+row('Desenhos modernos',lab('TMDB'),toons);
   }else if(tab==='anime'){
     h=aR;
   }else if(tab==='series'){
-    h=row('Séries','Catálogo via TMDB · licenciado',shows);
+    h=row('Séries',lab('TMDB'),shows);
   }else{
     h=mine.length?row('Minha lista','',mine):'<p class="empty">Sua lista está vazia. Use “+ Minha lista” em qualquer título.</p>';
   }
@@ -320,11 +346,22 @@ $('#tabs').addEventListener('click',e=>{
   for(const x of document.querySelectorAll('#tabs button'))x.setAttribute('aria-pressed',x===b);
   render();
 });
-$('#q').addEventListener('input',render);
+let qT;
+$('#q').addEventListener('input',()=>{
+  render();clearTimeout(qT);
+  const q=$('#q').value.trim();
+  if(!tmOn||q.length<2){remote=[];return}
+  qT=setTimeout(async()=>{
+    try{const r=await tm('/search/multi',{query:q,include_adult:'false'});
+      if($('#q').value.trim()!==q)return;
+      remote=r.results.filter(o=>o.media_type==='movie'||o.media_type==='tv').slice(0,20).map(o=>tmItem(o));render();
+    }catch{}
+  },350);
+});
 
 function toggleList(i){
   const k=list.indexOf(i.id);
-  if(k<0){list.push(i.id);toast('Adicionado à sua lista')}else{list.splice(k,1);toast('Removido da sua lista')}
+  if(k<0){list.push(i.id);if(i.tm){meta[i.id]={...i};store.set('meta',meta)}toast('Adicionado à sua lista')}else{list.splice(k,1);toast('Removido da sua lista')}
   store.set('list',list);render();syncListBtns();
 }
 let detailItem=null;
@@ -341,6 +378,7 @@ function openDetail(i){
   $('#dW').href='https://www.justwatch.com/br/busca?q='+encodeURIComponent(i.t);
   syncListBtns();
   $('#detail').showModal();
+  providers(i);
 }
 $('#dX').onclick=()=>$('#detail').close();
 $('#dL').onclick=()=>toggleList(detailItem);
@@ -455,7 +493,72 @@ async function tryLive(){
   }catch{}
 }
 
-render();syncListBtns();tryLive();
+/* TMDB: catálogo real e onde assistir */
+const TM='https://api.themoviedb.org/3',IMG='https://image.tmdb.org/t/p/';
+let tmKey=store.get('tmdb',''),tmOn=false;const genres={};
+const demo={films:[...films],anime:[...anime],series:[...series]};
+async function tm(path,params={}){
+  const u=new URL(TM+path);u.searchParams.set('language','pt-BR');
+  for(const k in params)u.searchParams.set(k,params[k]);
+  const h={accept:'application/json'};
+  if(tmKey.length>40)h.Authorization='Bearer '+tmKey;else u.searchParams.set('api_key',tmKey);
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+  try{const r=await fetch(u,{headers:h,signal:ctl.signal});if(r.status===401)throw new Error('chave');if(!r.ok)throw new Error('http');return await r.json()}
+  finally{clearTimeout(to)}
+}
+function tmItem(o,type){
+  type=o.media_type||type;
+  const date=o.release_date||o.first_air_date||'';
+  const g=(o.genre_ids||[]).map(x=>genres[x]).filter(Boolean).slice(0,2).join(', ');
+  const it={id:`tmdb-${type}-${o.id}`,tm:{type,id:o.id},t:String(o.title||o.name||''),y:date.slice(0,4),g:g||(type==='movie'?'Filme':'Série'),d:o.overview||'Sem sinopse em português.',img:o.poster_path?IMG+'w342'+o.poster_path:''};
+  [it.a,it.b,it.k]=P[o.id%P.length];
+  return it;
+}
+const STATUS={off:'Sem chave: mostrando um catálogo de exemplo.',loading:'Conectando à TMDB…',on:'Conectado: catálogo real da TMDB, em português.',bad:'A TMDB recusou a chave. Confira se copiou inteira e tente de novo.',fail:'Não deu para acessar a TMDB. Dentro do Claude a página não pode acessar sites externos: abra o arquivo direto no navegador ou publique no GitHub Pages.'};
+function setTm(st){$('#cfgBtn').dataset.s=st;$('#cS').textContent=STATUS[st]}
+async function loadTmdb(){
+  if(!tmKey){setTm('off');return}
+  setTm('loading');
+  try{
+    const [gm,gt]=await Promise.all([tm('/genre/movie/list'),tm('/genre/tv/list')]);
+    for(const x of [...gm.genres,...gt.genres])genres[x.id]=x.name;
+    const ani={with_genres:16,with_original_language:'ja'};
+    const [fm,an,at,ct,sr]=await Promise.all([
+      tm('/trending/movie/week'),
+      tm('/discover/tv',{...ani,sort_by:'popularity.desc'}),
+      tm('/discover/tv',{...ani,sort_by:'vote_average.desc','vote_count.gte':500}),
+      tm('/discover/tv',{with_genres:16,with_origin_country:'US',sort_by:'popularity.desc'}),
+      tm('/discover/tv',{without_genres:'16,10762,10763,10764,10767',sort_by:'popularity.desc','vote_count.gte':300})]);
+    films.splice(0,films.length,...fm.results.map(o=>tmItem(o,'movie')));
+    anime.splice(0,anime.length,...an.results.map(o=>tmItem(o,'tv')),...at.results.map(o=>({...tmItem(o,'tv'),top:1})));
+    series.splice(0,series.length,...ct.results.map(o=>({...tmItem(o,'tv'),cart:1})),...sr.results.map(o=>tmItem(o,'tv')));
+    tmOn=true;setTm('on');render();
+  }catch(e){setTm(e.message==='chave'?'bad':'fail')}
+}
+async function providers(i){
+  const box=$('#dPv');box.textContent='';
+  if(!i.tm||!tmOn)return;
+  box.textContent='Buscando onde assistir no Brasil…';
+  try{
+    const r=await tm(`/${i.tm.type}/${i.tm.id}/watch/providers`);
+    if(detailItem!==i)return;
+    const br=r.results?.BR;
+    if(!br){box.textContent='A TMDB não tem informação de streaming no Brasil para este título.';return}
+    const grp=[['flatrate','Assinatura'],['free','Grátis'],['ads','Grátis com anúncios'],['rent','Aluguel'],['buy','Compra']];
+    box.innerHTML=grp.filter(([k])=>br[k]?.length).map(([k,l])=>`<div class="pv"><b>${l}</b>${br[k].map(v=>`<span>${v.logo_path?`<img src="${IMG}w92${esc(v.logo_path)}" alt="">`:''}${esc(v.provider_name)}</span>`).join('')}</div>`).join('')||'Nenhum serviço listado no Brasil agora.';
+    if(br.link)$('#dW').href=br.link;
+  }catch{if(detailItem===i)box.textContent='Não foi possível consultar agora.'}
+}
+$('#cfgBtn').onclick=()=>{$('#key').value=tmKey;$('#cfg').showModal()};
+$('#cX').onclick=()=>$('#cfg').close();
+$('#cfgF').addEventListener('submit',e=>{e.preventDefault();tmKey=$('#key').value.trim();store.set('tmdb',tmKey);loadTmdb()});
+$('#cR').onclick=()=>{
+  tmKey='';store.set('tmdb','');$('#key').value='';tmOn=false;remote=[];
+  films.splice(0,films.length,...demo.films);anime.splice(0,anime.length,...demo.anime);series.splice(0,series.length,...demo.series);
+  setTm('off');render();
+};
+
+render();syncListBtns();tryLive();loadTmdb();
 }
 </script>
 </body>
