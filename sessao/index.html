@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sessão — streaming pessoal</title>
-<meta name="claude:search" content="Protótipo de um app de streaming pessoal, no estilo Netflix, para desenhos, anime e séries. A pessoa navega por fileiras de pôsteres, busca títulos, abre um player com controles, salva itens na sua lista e retoma o que estava vendo. Tela escura de cinema com pôsteres coloridos e destaque laranja.">
+<meta name="claude:search" content="Protótipo de um app de streaming pessoal, no estilo Netflix, para filmes, desenhos, anime e séries. A pessoa navega por fileiras de pôsteres, busca títulos, abre um player com controles, salva itens na sua lista e retoma o que estava vendo. Tela escura de cinema com pôsteres coloridos e destaque laranja.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -96,6 +96,7 @@ dialog::backdrop{background:#000c}
   <div class="logo">Sessão<span>.</span></div>
   <nav id="tabs">
     <button data-t="inicio" aria-pressed="true">Início</button>
+    <button data-t="filmes" aria-pressed="false">Filmes</button>
     <button data-t="desenhos" aria-pressed="false">Desenhos</button>
     <button data-t="anime" aria-pressed="false">Anime</button>
     <button data-t="series" aria-pressed="false">Séries</button>
@@ -119,7 +120,7 @@ dialog::backdrop{background:#000c}
 
 <main id="rows"></main>
 
-<p class="note" id="mode">Modo demonstração: dentro do Claude a página não pode acessar sites externos, então o player simula a reprodução com uma animação. Aberto direto no navegador, este mesmo arquivo busca os desenhos reais no Internet Archive. Títulos de anime e séries são exemplos de catálogo, com durações e textos aproximados.</p>
+<p class="note" id="mode">Modo demonstração: dentro do Claude a página não pode acessar sites externos, então o player simula a reprodução com uma animação. Aberto direto no navegador, este mesmo arquivo busca os desenhos reais no Internet Archive. Filmes recentes, anime e séries são exemplos de catálogo, com durações e textos aproximados.</p>
 
 <div class="how">
   <div><h3>Catálogo</h3><p>Capas, sinopses e episódios viriam da <b>TMDB</b> (séries e desenhos) e da <b>AniList</b> (anime).</p></div>
@@ -186,9 +187,73 @@ const series=[
  {id:'office',t:'The Office',y:2005,g:'Comédia',a:'#d9dee3',b:'#3a6ea5',k:'#1b1b1b',d:'O dia a dia de um escritório de papel, filmado como documentário.'},
  {id:'stranger',t:'Stranger Things',y:2016,g:'Ficção científica',a:'#1a0d0d',b:'#c5221f',k:'#fff',d:'Amigos de uma cidade pequena investigam o sumiço de um garoto e um mundo paralelo.'}
 ];
-classics.forEach(i=>i.play=1);
+classics.push(
+ {id:'plane-crazy',t:'Plane Crazy',y:1928,g:'Curta animado',dur:360,d:'Mickey constrói um avião para impressionar Minnie. Em domínio público nos EUA desde 2024.'},
+ {id:'billion-dollar',t:'Superman: O Expresso de Um Bilhão',y:1942,g:'Fleischer Studios',dur:540,d:'Bandidos tentam roubar um trem blindado carregado de ouro e Superman precisa impedir.'},
+ {id:'popeye-alibaba',t:'Popeye e os Quarenta Ladrões',y:1937,g:'Fleischer Studios',dur:1020,d:'Popeye, Olívia e Dudu atravessam o deserto e enfrentam Ali Babá e seu bando.'},
+ {id:'falling-hare',t:'Pernalonga: Gremlin no Avião',y:1943,g:'Looney Tunes',dur:480,d:'Pernalonga duvida que gremlins existam, até dar de cara com um sabotando aviões.'},
+ {id:'daffy-commando',t:'Patolino, o Comando',y:1943,g:'Looney Tunes',dur:420,d:'Patolino atrapalha os planos de um oficial inimigo em plena Segunda Guerra.'}
+);
+const pdFilms=[
+ {id:'nosferatu',t:'Nosferatu',y:1922,g:'Terror',bw:1,dur:5640,a:'#151515',b:'#c9c2b0',k:'#fff',d:'O conde Orlok deixa a Transilvânia e leva a peste a uma cidade alemã. Clássico do expressionismo.'},
+ {id:'the-general',t:'A General',y:1926,g:'Comédia',bw:1,dur:4680,d:'Buster Keaton persegue sozinho a locomotiva que roubaram dele durante a Guerra Civil americana.'},
+ {id:'metropolis',t:'Metrópolis',y:1927,g:'Ficção científica',bw:1,dur:8880,a:'#b88a2c',b:'#1d1d1d',k:'#111',d:'Numa cidade do futuro dividida entre elite e operários, uma robô é usada para manipular a revolta.'},
+ {id:'the-kid',t:'O Garoto',y:1921,g:'Comédia',bw:1,dur:4080,d:'O Vagabundo de Chaplin acolhe um bebê abandonado e o cria nas ruas.'},
+ {id:'safety-last',t:'O Homem Mosca',y:1923,g:'Comédia',bw:1,dur:4200,d:'Harold Lloyd escala um prédio e termina pendurado nos ponteiros de um relógio.'},
+ {id:'trip-moon',t:'Viagem à Lua',y:1902,g:'Fantasia',bw:1,dur:780,a:'#e8e2d0',b:'#2c2c2c',k:'#111',d:'Georges Méliès manda astrônomos à Lua num foguete disparado de um canhão.'},
+ {id:'his-girl-friday',t:'Jejum de Amor',y:1940,g:'Comédia',bw:1,dur:5520,d:'Um editor de jornal faz de tudo para que a ex-esposa, sua melhor repórter, não largue a profissão.'},
+ {id:'notld',t:'A Noite dos Mortos-Vivos',y:1968,g:'Terror',bw:1,dur:5760,a:'#2a2a2a',b:'#8c1c13',k:'#fff',d:'Desconhecidos se trancam numa casa de fazenda cercada por mortos que voltaram à vida.'},
+ {id:'charade',t:'Charada',y:1963,g:'Suspense',dur:6780,a:'#d23a6b',b:'#f2d16b',k:'#fff',d:'Audrey Hepburn e Cary Grant numa caçada a um dinheiro desaparecido em Paris.'}
+];
+const films=[
+ {id:'chihiro',t:'A Viagem de Chihiro',y:2001,g:'Animação',d:'Chihiro fica presa num mundo de espíritos e precisa trabalhar numa casa de banhos para salvar os pais.'},
+ {id:'yourname',t:'Your Name',y:2016,g:'Animação',d:'Dois jovens que nunca se viram começam a trocar de corpo enquanto dormem.'},
+ {id:'spiderverse',t:'Homem-Aranha no Aranhaverso',y:2018,g:'Animação',d:'Miles Morales vira o Homem-Aranha e conhece versões do herói vindas de outras dimensões.'},
+ {id:'toystory',t:'Toy Story',y:1995,g:'Animação',d:'Woody vê seu posto de brinquedo favorito ameaçado pela chegada de Buzz Lightyear.'},
+ {id:'totoro',t:'Meu Amigo Totoro',y:1988,g:'Animação',d:'Duas irmãs que se mudam para o interior fazem amizade com espíritos da floresta.'},
+ {id:'godfather',t:'O Poderoso Chefão',y:1972,g:'Drama',d:'O patriarca de uma família da máfia passa o comando ao filho que nunca quis o negócio.'},
+ {id:'cidadededeus',t:'Cidade de Deus',y:2002,g:'Drama',d:'Buscapé cresce na Cidade de Deus, no Rio, e registra a escalada do crime com sua câmera.'},
+ {id:'interstellar',t:'Interestelar',y:2014,g:'Ficção científica',d:'Astronautas atravessam um buraco de minhoca em busca de um novo lar para a humanidade.'},
+ {id:'parasite',t:'Parasita',y:2019,g:'Suspense',d:'Uma família pobre se infiltra, um a um, na casa de uma família rica.'},
+ {id:'auto',t:'O Auto da Compadecida',y:2000,g:'Comédia',d:'João Grilo e Chicó aprontam no sertão até serem julgados diante de Jesus e do Diabo.'}
+];
+anime.push(
+ {id:'jjk',t:'Jujutsu Kaisen',y:2020,g:'Ação',d:'Yuji engole um dedo amaldiçoado e entra numa escola de feiticeiros que combatem maldições.'},
+ {id:'frieren',t:'Frieren',y:2023,g:'Fantasia',d:'Depois de derrotar o Rei Demônio, uma elfa revisita a jornada e descobre o valor dos companheiros.'},
+ {id:'chainsaw',t:'Chainsaw Man',y:2022,g:'Ação',d:'Denji se funde ao seu demônio de estimação e vira caçador de demônios para pagar dívidas.'},
+ {id:'mha',t:'My Hero Academia',y:2016,g:'Ação',d:'Num mundo em que quase todos têm superpoderes, um garoto sem poder sonha em ser herói.'},
+ {id:'haikyu',t:'Haikyu!!',y:2014,g:'Esporte',d:'Um baixinho apaixonado por vôlei entra para o time do colégio e mira o campeonato nacional.'},
+ {id:'mob',t:'Mob Psycho 100',y:2016,g:'Comédia',d:'Um garoto com poderes psíquicos enormes só quer levar uma vida normal.'},
+ {id:'dbz',t:'Dragon Ball Z',y:1989,g:'Ação',d:'Goku e os amigos defendem a Terra de guerreiros cada vez mais poderosos.'},
+ {id:'sailormoon',t:'Sailor Moon',y:1992,g:'Fantasia',d:'Usagi descobre que é uma guerreira mágica destinada a proteger a Terra.'},
+ {id:'yuyu',t:'Yu Yu Hakusho',y:1992,g:'Ação',d:'Depois de morrer salvando uma criança, Yusuke volta à vida como detetive do mundo espiritual.'},
+ {id:'cavaleiros',t:'Os Cavaleiros do Zodíaco',y:1986,g:'Ação',d:'Jovens guerreiros com armaduras das constelações protegem a deusa Atena.'}
+);
+series.push(
+ {id:'spongebob',t:'Bob Esponja',y:1999,g:'Desenho',cart:1,d:'Bob Esponja trabalha no Siri Cascudo e apronta com Patrick na Fenda do Biquíni.'},
+ {id:'simpsons',t:'Os Simpsons',y:1989,g:'Desenho',cart:1,d:'A família mais famosa de Springfield, há mais de trinta temporadas.'},
+ {id:'steven',t:'Steven Universo',y:2013,g:'Desenho',cart:1,d:'Steven, metade humano e metade Gem, cresce ao lado das guardiãs da Terra.'},
+ {id:'gumball',t:'O Incrível Mundo de Gumball',y:2011,g:'Desenho',cart:1,d:'Um gato azul e seu irmão peixe se metem em confusão na cidade de Elmore.'},
+ {id:'regular',t:'Apenas um Show',y:2010,g:'Desenho',cart:1,d:'Um gaio-azul e um guaxinim fogem do trabalho num parque e acabam em aventuras absurdas.'},
+ {id:'bluey',t:'Bluey',y:2018,g:'Desenho',cart:1,d:'Uma filhotinha de cachorro transforma o dia a dia da família em brincadeira.'},
+ {id:'ppg',t:'As Meninas Superpoderosas',y:1998,g:'Desenho',cart:1,d:'Florzinha, Lindinha e Docinho salvam Townsville antes da hora de dormir.'},
+ {id:'phineas',t:'Phineas e Ferb',y:2007,g:'Desenho',cart:1,d:'Dois irmãos inventam um projeto mirabolante a cada dia de férias.'},
+ {id:'got',t:'Game of Thrones',y:2011,g:'Fantasia',d:'Famílias nobres disputam o Trono de Ferro enquanto uma ameaça antiga desperta no norte.'},
+ {id:'friends',t:'Friends',y:1994,g:'Comédia',d:'Seis amigos dividem apartamentos, amores e o sofá do Central Perk em Nova York.'},
+ {id:'lacasa',t:'La Casa de Papel',y:2017,g:'Suspense',d:'Um grupo liderado pelo Professor invade a Casa da Moeda da Espanha.'},
+ {id:'tlou',t:'The Last of Us',y:2023,g:'Drama',d:'Joel atravessa os EUA pós-pandemia escoltando Ellie, que pode ser a cura.'},
+ {id:'chaves',t:'Chaves',y:1973,g:'Comédia',d:'O menino do barril e a turma da vila de Seu Madruga, Dona Florinda e Quico.'},
+ {id:'wandinha',t:'Wandinha',y:2022,g:'Mistério',d:'Wandinha Addams investiga uma série de assassinatos na escola Nunca Mais.'},
+ {id:'thebear',t:'O Urso',y:2022,g:'Drama',d:'Um chef premiado volta a Chicago para tocar a lanchonete caótica da família.'},
+ {id:'sherlock',t:'Sherlock',y:2010,g:'Mistério',d:'Sherlock Holmes e Watson resolvem crimes na Londres de hoje.'}
+);
+const P=[['#1d2b4f','#e0a22b','#fff'],['#7a1f1f','#d9b45a','#fff'],['#f2c230','#d2312a','#1b1b1b'],['#1b6b5a','#f0e6cf','#fff'],['#2aa6c9','#f4d35e','#102a33'],['#f0a3b5','#2b2f4a','#1b1b1b'],['#4b2a74','#7fd14b','#fff'],['#e98a2b','#2b6fb3','#1b1b1b'],['#22303a','#ff5a36','#fff'],['#d9dee3','#3a6ea5','#1b1b1b'],['#3f5a2a','#e9d36b','#fff'],['#c5221f','#1a0d0d','#fff']];
+const PB=[['#e6dfcc','#1d1d1d','#111'],['#2a2a2a','#cfc8b6','#fff'],['#cbb58f','#3b3125','#1f1910']];
+const hsh=s=>[...s].reduce((h,c)=>h*31+c.charCodeAt(0)|0,7)>>>0;
+for(const i of [...classics,...pdFilms,...films,...anime,...series])if(!i.a){const p=(i.bw||i.y<1935?PB:P)[hsh(i.id)%(i.bw||i.y<1935?PB:P).length];[i.a,i.b,i.k]=p}
+classics.forEach(i=>i.play=1);pdFilms.forEach(i=>i.play=1);
 let live=false;
-const all=()=>[...classics,...anime,...series];
+const all=()=>[...classics,...pdFilms,...films,...anime,...series];
 const byId=id=>all().find(i=>i.id===id);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -215,8 +280,12 @@ function row(title,sub,items,wide){
 function render(){
   const q=$('#q').value.trim().toLowerCase();
   const m=i=>!q||i.t.toLowerCase().includes(q)||(i.g||'').toLowerCase().includes(q);
-  const cont=classics.filter(i=>prog[i.id]>5&&prog[i.id]<i.dur-5);
+  const cont=[...classics,...pdFilms].filter(i=>prog[i.id]>5&&prog[i.id]<i.dur-5);
   const toons=series.filter(i=>i.cart),shows=series.filter(i=>!i.cart);
+  const animeOld=anime.filter(i=>i.y<2010),animeNew=anime.filter(i=>i.y>=2010);
+  const fsrc=live?'Internet Archive · domínio público':'Domínio público · toca aqui mesmo';
+  const fR=row('Filmes clássicos',fsrc,pdFilms),fL=row('Filmes','Catálogo via TMDB · licenciado',films);
+  const aR=row('Anime em alta','Catálogo via AniList · licenciado',animeNew)+row('Anime clássico','Catálogo via AniList · licenciado',animeOld);
   const mine=list.map(byId).filter(Boolean);
   const src=live?'Internet Archive · domínio público':'Domínio público · toca aqui mesmo';
   let h='';
@@ -224,11 +293,13 @@ function render(){
     const r=all().filter(m);
     h=r.length?row(`Resultados para “${q}”`,'',r):`<p class="empty">Nada encontrado para “${esc(q)}”.</p>`;
   }else if(tab==='inicio'){
-    h=row('Continuar assistindo','',cont,1)+row('Desenhos clássicos',src,classics)+row('Anime','Catálogo via AniList · licenciado',anime)+row('Desenhos modernos','Catálogo via TMDB · licenciado',toons)+row('Séries','Catálogo via TMDB · licenciado',shows);
+    h=row('Continuar assistindo','',cont,1)+row('Desenhos clássicos',src,classics)+fR+aR+fL+row('Desenhos modernos','Catálogo via TMDB · licenciado',toons)+row('Séries','Catálogo via TMDB · licenciado',shows);
+  }else if(tab==='filmes'){
+    h=fR+fL;
   }else if(tab==='desenhos'){
     h=row('Desenhos clássicos',src,classics)+row('Desenhos modernos','Catálogo via TMDB · licenciado',toons);
   }else if(tab==='anime'){
-    h=row('Anime','Catálogo via AniList · licenciado',anime);
+    h=aR;
   }else if(tab==='series'){
     h=row('Séries','Catálogo via TMDB · licenciado',shows);
   }else{
@@ -277,7 +348,7 @@ $('#dL').onclick=()=>toggleList(detailItem);
 /* cena animada que faz o papel do vídeo no modo demonstração */
 function scene(cv,i,t){
   const w=cv.width,h=cv.height,x=cv.getContext('2d');
-  const old=i.y<1935;
+  const old=i.bw||i.y<1935;
   x.fillStyle=old?'#d8cfb8':i.a;x.fillRect(0,0,w,h);
   x.fillStyle=old?'#f3ecd9':i.b;x.beginPath();x.arc(w*.78,h*.28,h*.16,0,7);x.fill();
   for(let L=0;L<3;L++){
@@ -362,19 +433,23 @@ $('#player').addEventListener('keydown',e=>{
 });
 
 /* fora do Claude: busca desenhos reais em domínio público no Internet Archive */
-async function tryLive(){
-  const u='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:(classic_cartoons) AND mediatype:(movies)')+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&sort[]=downloads+desc&rows=24&output=json';
+async function search(col,rows){
+  const u='https://archive.org/advancedsearch.php?q='+encodeURIComponent(`collection:(${col}) AND mediatype:(movies)`)+'&fl[]=identifier&fl[]=title&fl[]=year&fl[]=description&sort[]=downloads+desc&rows='+rows+'&output=json';
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),5000);
+  const r=await fetch(u,{signal:ctl.signal});clearTimeout(to);
+  if(!r.ok)throw 0;
+  const docs=(await r.json()).response?.docs||[];
+  const txt=v=>String(Array.isArray(v)?v[0]:v||'').replace(/<[^>]*>/g,'').slice(0,220);
+  return docs.map(d=>({id:String(d.identifier),t:txt(d.title)||String(d.identifier),y:txt(d.year),g:'Internet Archive',d:txt(d.description),img:'https://archive.org/services/img/'+encodeURIComponent(d.identifier),play:1,live:1}));
+}
+async function tryLive(){
   try{
-    const r=await fetch(u,{signal:ctl.signal});clearTimeout(to);
-    if(!r.ok)return;
-    const docs=(await r.json()).response?.docs||[];
-    if(!docs.length)return;
-    const txt=v=>String(Array.isArray(v)?v[0]:v||'').replace(/<[^>]*>/g,'').slice(0,220);
-    const fresh=docs.map(d=>({id:String(d.identifier),t:txt(d.title)||String(d.identifier),y:txt(d.year),g:'Internet Archive',d:txt(d.description),img:'https://archive.org/services/img/'+encodeURIComponent(d.identifier),play:1,live:1}));
-    classics.splice(0,classics.length,...fresh);
+    const [c,f]=await Promise.all([search('classic_cartoons',30),search('feature_films',30)]);
+    if(!c.length&&!f.length)return;
+    if(c.length)classics.splice(0,classics.length,...c);
+    if(f.length)pdFilms.splice(0,pdFilms.length,...f);
     live=true;
-    $('#mode').textContent='Conectado ao Internet Archive: os desenhos clássicos são reais e em domínio público. Títulos de anime e séries continuam como exemplo de catálogo.';
+    $('#mode').textContent='Conectado ao Internet Archive: os desenhos e filmes clássicos são reais e em domínio público. Filmes recentes, anime e séries continuam como exemplo de catálogo.';
     $('#hT').textContent=classics[0].t;$('#hD').textContent=classics[0].d||'Desenho clássico em domínio público, direto do Internet Archive.';
     syncListBtns();render();
   }catch{}
